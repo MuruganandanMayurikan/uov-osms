@@ -1,0 +1,29 @@
+{% extends 'portal/base.html' %}
+{% block title %}Departments | UoV OSMS{% endblock %}
+{% block content %}
+<div class="section-heading">
+  <div><span class="eyebrow">SYSTEM SETUP</span><h1>Department management</h1><p class="muted">Add, update and maintain university departments.</p></div>
+  <a class="btn btn-outline-maroon" href="{% url 'administrator_dashboard' %}"><i class="bi bi-arrow-left me-2"></i>Dashboard</a>
+</div>
+<div class="two-col mt-4">
+  <section class="content-card">
+    <h3><i class="bi bi-plus-circle me-2"></i>Add department</h3>
+    <form method="post" class="mt-3">{% csrf_token %}
+      <label for="{{ form.name.id_for_label }}">Department name</label>{{ form.name }}
+      {% if form.name.errors %}<small class="text-danger">{{ form.name.errors|striptags }}</small>{% endif %}
+      <button class="btn btn-maroon mt-3" type="submit">Add department</button>
+    </form>
+  </section>
+  <section class="content-card">
+    <h3>Department directory</h3><p class="muted">{{ departments|length }} department(s) available for staff registration.</p>
+    {% for department in departments %}
+      <div class="staff-row">
+        <span class="office-icon"><i class="bi bi-diagram-3"></i></span>
+        <div class="staff-name"><strong>{{ department.name }}</strong><small>{{ department.offices.count }} office(s) · {{ department.staff.count }} staff member(s)</small></div>
+        <a class="btn btn-sm btn-outline-maroon" href="{% url 'department_edit' department.id %}">Edit</a>
+        <form method="post" action="{% url 'department_delete' department.id %}" onsubmit="return confirm('Delete this department? It cannot be deleted while offices or staff are assigned.');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+      </div>
+    {% empty %}<p class="muted">No departments have been added yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

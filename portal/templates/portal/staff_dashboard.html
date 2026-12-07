@@ -1,0 +1,58 @@
+{% extends 'portal/base.html' %}
+{% block title %}Staff dashboard | UoV OSMS{% endblock %}
+{% block content %}
+<span class="eyebrow">STAFF WORKSPACE</span>
+<h1>Staff dashboard</h1>
+<p class="muted">Manage your availability and review recent updates.</p>
+
+<div class="two-col mt-4">
+  <section class="content-card">
+    <h3>Your current status</h3>
+    <div class="current-status">
+      <span class="status-pill status-{{ profile.effective_status|lower }}">{{ profile.effective_status_display }}</span>
+      <p class="muted mt-3">Last updated: {{ profile.status_updated_at|date:'d M Y, h:i A' }}</p>
+    </div>
+    <a href="{% url 'update_status' %}" class="btn btn-maroon mt-3">Update availability</a>
+  </section>
+
+  <section class="content-card">
+    <h3>Assigned office</h3>
+    {% if profile.office %}
+      <h4>{{ profile.office.name }}</h4>
+      <p class="muted">Office status:
+        {% if profile.office.is_open %}
+          <span class="status-pill is-open">Open</span>
+        {% else %}
+          <span class="status-pill is-closed">Closed</span>
+        {% endif %}
+      </p>
+    {% else %}
+      <h4>Not assigned</h4>
+      <p class="muted">No office has been assigned to your account yet.</p>
+    {% endif %}
+    <p class="muted">Staff ID: {{ profile.staff_id|default:'—' }}</p>
+    <p class="muted">Department:
+      {% if profile.department %}
+        {{ profile.department.name }}
+      {% elif profile.office and profile.office.department %}
+        {{ profile.office.department.name }}
+      {% else %}
+        Not assigned
+      {% endif %}
+    </p>
+  </section>
+</div>
+
+<section class="content-card mt-4">
+  <h3>Recent status history</h3>
+  {% for log in history %}
+    <div class="history-row">
+      <span class="status-dot"></span>
+      <strong>{{ log.get_status_display }}</strong>
+      <span class="muted">{{ log.created_at|date:'d M Y, h:i A' }}</span>
+    </div>
+  {% empty %}
+    <p class="muted">No status changes recorded yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

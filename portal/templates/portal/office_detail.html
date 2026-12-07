@@ -1,0 +1,40 @@
+{% extends 'portal/base.html' %}
+{% block title %}{{ office.name }} | UoV OSMS{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'home' %}"><i class="bi bi-arrow-left"></i> Back to offices</a>
+<div class="detail-hero">
+  <div>
+    <span class="eyebrow">{{ office.department.name }}</span>
+    <h1>{{ office.name }}</h1>
+    <p class="muted">{{ office.location|default:'University of Vavuniya' }}</p>
+  </div>
+  <span class="status-pill {% if office.is_open %}is-open{% else %}is-closed{% endif %}">{% if office.is_open %}Open now{% else %}Closed{% endif %}</span>
+</div>
+<div class="two-col">
+  <section class="content-card">
+    <h3>Office information</h3>
+    <div class="info-row"><span>Working hours</span><strong>{{ office.opening_time|default:'Not set' }} – {{ office.closing_time|default:'Not set' }}</strong></div>
+    <div class="info-row"><span>Telephone</span><strong>{{ office.phone|default:'Not provided' }}</strong></div>
+    <div class="info-row"><span>Email</span><strong>{{ office.email|default:'Not provided' }}</strong></div>
+    <h4 class="mt-4">Available services</h4>
+    <p class="muted">{{ office.services|linebreaksbr|default:'Services have not been added yet.' }}</p>
+  </section>
+  <section class="content-card">
+    <h3>Responsible staff</h3>
+    <p class="muted staff-update-help">Availability and the time of the most recent update are shown below.</p>
+    {% for person in staff %}
+      <div class="staff-row staff-row-detailed">
+        <span class="avatar">{{ person.user.username|slice:':1'|upper }}</span>
+        <div class="staff-name">
+          <strong>{{ person.user.get_full_name|default:person.user.username }}</strong>
+          <small>{{ person.get_role_display }}</small>
+          <small class="staff-updated"><i class="bi bi-clock-history"></i> Last status update: {{ person.status_updated_at|date:'d M Y' }} at {{ person.status_updated_at|time:'h:i A' }}</small>
+        </div>
+        <span class="status-pill status-{{ person.effective_status|lower }}">{{ person.effective_status_display }}</span>
+      </div>
+    {% empty %}
+      <p class="muted">No staff assigned to this office.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'portal/base.html' %}
+{% block title %}Overview | UoV OSMS{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><span class="eyebrow">CAMPUS SERVICE DIRECTORY</span><h1>Good day, {{ user.first_name|default:user.username }}.</h1><p class="muted">Find the right office and check its current availability.</p></div>
+  <a class="btn btn-outline-maroon" href="{% url 'notifications' %}"><i class="bi bi-bell"></i> Notifications</a>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><span>Open offices</span><strong>{{ open_count }}</strong><i class="bi bi-door-open stat-icon green"></i></div>
+  <div class="stat-card"><span>Closed offices</span><strong>{{ closed_count }}</strong><i class="bi bi-door-closed stat-icon red"></i></div>
+  <div class="stat-card"><span>Available staff</span><strong>{{ available_count }}</strong><i class="bi bi-people stat-icon purple"></i></div>
+  <div class="stat-card"><span>Registered staff</span><strong>{{ staff_count }}</strong><i class="bi bi-person-check stat-icon gold"></i></div>
+</div>
+<section class="content-card mt-4">
+  <div class="section-heading"><div><h3>Find an office</h3><p class="muted">Search by office name, department or available service.</p></div></div>
+  <form class="search-row" method="get" action="{% url 'home' %}" role="search">
+    <div class="search-box"><i class="bi bi-search"></i><input type="search" name="q" value="{{ search_query }}" placeholder="Search offices, departments and services..." aria-label="Search offices, departments and services"></div>
+    <select name="department" class="form-select" aria-label="Filter by department">
+      <option value="">All departments</option>
+      {% for d in departments %}<option value="{{ d.id }}" {% if selected_department == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select>
+    <select name="status" class="form-select" aria-label="Filter by office status">
+      <option value="" {% if not selected_status %}selected{% endif %}>All statuses</option>
+      <option value="OPEN" {% if selected_status == 'OPEN' %}selected{% endif %}>Open</option>
+      <option value="CLOSED" {% if selected_status == 'CLOSED' %}selected{% endif %}>Closed</option>
+    </select>
+    <button class="btn btn-maroon" type="submit"><i class="bi bi-search"></i> Search</button>
+    {% if has_search_filters %}<a class="btn btn-outline-maroon" href="{% url 'home' %}">Clear</a>{% endif %}
+  </form>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 mb-2">
+    <span class="muted small">{{ result_count }} office{{ result_count|pluralize }} found</span>
+    {% if has_search_filters %}<span class="muted small">Filtered results</span>{% endif %}
+  </div>
+  <div class="office-grid">
+    {% for office in offices %}
+      <a class="office-card" href="{% url 'office_detail' office.id %}">
+        <div class="office-card-top"><span class="office-icon"><i class="bi bi-building"></i></span><span class="status-pill {% if office.is_open %}is-open{% else %}is-closed{% endif %}">{% if office.is_open %}Open{% else %}Closed{% endif %}</span></div>
+        <h4>{{ office.name }}</h4><p>{{ office.department.name }}</p>
+        <div class="office-meta"><span><i class="bi bi-clock"></i> {{ office.opening_time|default:'—' }} – {{ office.closing_time|default:'—' }}</span><span><i class="bi bi-people"></i> {{ office.staff.count }} staff</span></div>
+        <div class="card-link">View office <i class="bi bi-arrow-up-right"></i></div>
+      </a>
+    {% empty %}
+      <div class="empty-state p-4">
+        {% if total_office_count == 0 %}
+          <h5>No sample offices are available yet</h5><p class="muted mb-0">Run the latest database migrations to load the demonstration departments and office records.</p>
+        {% else %}
+          <h5>No matching offices found</h5><p class="muted mb-0">Try another keyword or change the department and status filters.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

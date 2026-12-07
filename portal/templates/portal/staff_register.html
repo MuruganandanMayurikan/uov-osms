@@ -1,0 +1,64 @@
+{% extends 'portal/base.html' %}
+{% block title %}Staff registration | UoV OSMS{% endblock %}
+{% block auth_content %}
+<div class="register-wrap"><div class="register-card staff-register-card">
+  <a class="back-link" href="{% url 'staff_login' %}">← Back to staff login</a>
+  <span class="eyebrow">UNIVERSITY STAFF PORTAL</span><h1>Staff registration</h1>
+  <p class="muted">Create your staff account and access the staff dashboard immediately after registration.</p>
+  {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+  {% if not form.fields.department.queryset.exists %}<div class="alert alert-warning">No departments are available. Please run <code>py manage.py migrate</code> and refresh this page.</div>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}<div class="staff-form-grid">
+    {% for field in form %}<div class="form-field {% if field.name == 'department' or field.name == 'office' %}department-office-field{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% if field.name == 'department' %}<small class="muted">Choose the department where you work.</small>{% endif %}
+      {% if field.name == 'office' %}<small class="muted" id="office-help">Select a department first. The office list will update automatically.</small>{% endif %}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% if field.errors %}<small class="text-danger">{{ field.errors|striptags }}</small>{% endif %}
+    </div>{% endfor %}
+  </div><button class="btn btn-maroon btn-lg w-100 mt-4" type="submit">Create staff account</button></form>
+  <p class="muted small mt-3 mb-0">Your account is activated immediately with the Staff role. No administrator approval is required in this sample application.</p>
+</div></div>
+<script>
+(function () {
+  const departmentSelect = document.getElementById('id_department');
+  const officeSelect = document.getElementById('id_office');
+  const officeHelp = document.getElementById('office-help');
+  if (!departmentSelect || !officeSelect) return;
+
+  const endpointTemplate = "{% url 'department_offices' 999999 %}";
+  const initialOffice = officeSelect.value;
+
+  async function loadOffices(departmentId, selectedOffice) {
+    officeSelect.innerHTML = '<option value="">Select office (optional)</option>';
+    officeSelect.disabled = true;
+    if (!departmentId) {
+      officeHelp.textContent = 'Select a department first. The office list will update automatically.';
+      return;
+    }
+    officeHelp.textContent = 'Loading offices...';
+    try {
+      const url = endpointTemplate.replace('999999', encodeURIComponent(departmentId));
+      const response = await fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+      if (!response.ok) throw new Error('Unable to load offices');
+      const data = await response.json();
+      data.offices.forEach(function (office) {
+        const option = document.createElement('option');
+        option.value = office.id;
+        option.textContent = office.name;
+        if (String(office.id) === String(selectedOffice)) option.selected = true;
+        officeSelect.appendChild(option);
+      });
+      officeSelect.disabled = false;
+      officeHelp.textContent = data.offices.length ? 'Choose an office in the selected department (optional).' : 'No offices have been added for this department yet. You can continue without an office.';
+    } catch (error) {
+      officeHelp.textContent = 'Could not load offices. Refresh the page and try again.';
+      officeSelect.disabled = false;
+    }
+  }
+
+  departmentSelect.addEventListener('change', function () { loadOffices(this.value, ''); });
+  if (departmentSelect.value) loadOffices(departmentSelect.value, initialOffice);
+  else officeSelect.disabled = true;
+})();
+</script>
+{% endblock %}

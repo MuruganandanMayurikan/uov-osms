@@ -1,0 +1,3 @@
+{% extends 'portal/base.html' %}
+{% block title %}Approval pending | UoV OSMS{% endblock %}
+{% block content %}<div class="content-card pending-card"><span class="eyebrow">STAFF ACCOUNT</span><h1>Approval pending</h1><p class="muted">Hello {{ profile.user.get_full_name|default:profile.user.username }}. Your staff registration has been received.</p><div class="alert alert-warning">Your account is waiting for administrator approval. You will be able to access the staff dashboard after your account is approved.</div><p><strong>Staff ID:</strong> {{ profile.staff_id|default:'—' }}</p><p><strong>Assigned office:</strong> {{ profile.office|default:'Not assigned' }}</p><a class="btn btn-outline-maroon" href="{% url 'logout' %}">Sign out</a></div>{% endblock %}

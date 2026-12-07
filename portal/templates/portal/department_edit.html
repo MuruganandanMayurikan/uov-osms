@@ -1,0 +1,9 @@
+{% extends 'portal/base.html' %}
+{% block title %}Edit department | UoV OSMS{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'department_management' %}"><i class="bi bi-arrow-left"></i> Back to departments</a>
+<section class="content-card mt-4" style="max-width:640px">
+  <span class="eyebrow">DEPARTMENT SETTINGS</span><h1>Edit department</h1><p class="muted">Update the name of {{ department.name }}.</p>
+  <form method="post">{% csrf_token %}<label for="{{ form.name.id_for_label }}">Department name</label>{{ form.name }}{% if form.name.errors %}<small class="text-danger">{{ form.name.errors|striptags }}</small>{% endif %}<div class="d-flex gap-2 mt-4"><button class="btn btn-maroon" type="submit">Save changes</button><a class="btn btn-outline-maroon" href="{% url 'department_management' %}">Cancel</a></div></form>
+</section>
+{% endblock %}
